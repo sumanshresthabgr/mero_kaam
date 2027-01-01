@@ -85,9 +85,7 @@ CREATE TABLE records (
 ```
 
 ## How to Host on InfinityFree
-
-![InfinityFree Setup Steps](docs/infinityfree-steps.png)
-
+![InfinityFree Setup Steps](https://raw.githubusercontent.com/sumanshresthabgr/mero_kaam/main/docs/infinityfree-steps.png)
 1. **Create Account & Subdomain:** Sign up on InfinityFree and claim your domain/subdomain (e.g., `merokaam.infinityfree.me`).
 2. **Create MySQL Database:** In the client area / VistaPanel, open **MySQL Databases**, create a database, and copy the **Hostname**, **Username**, **Password**, and **Database Name**.
 3. **Import Tables:** Open **phpMyAdmin** for that database and run the SQL schema above (`users` and `records`).
@@ -96,7 +94,7 @@ CREATE TABLE records (
 6. **Verify:** Visit your live URL, register an account, and test login, shift saving, and printing.
 ## Local vs. InfinityFree Environment Switch
 
-![Local vs InfinityFree Environment Switch](docs/env-switch.png)
+![Local vs InfinityFree Environment Switch](https://raw.githubusercontent.com/sumanshresthabgr/mero_kaam/main/docs/env-switch.png)
 
 ```text
 Local (XAMPP):
