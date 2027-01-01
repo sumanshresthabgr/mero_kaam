@@ -277,7 +277,7 @@ if ($selected_ym < $today_ym) {
         .print-employee-meta { display: none; }
         .btn-print { background: #333; color: white; border: none; padding: 10px 18px; border-radius: 8px; cursor: pointer; font-weight: bold; }
 
-        .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 20px; }
+        .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 20px; }
         .kpi-card { background: white; padding: 18px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); border-left: 4px solid var(--header-color); }
         .kpi-card.warn { border-left-color: #ff5252; }
         .kpi-card.accent { border-left-color: #0ea5e9; }
@@ -305,6 +305,10 @@ if ($selected_ym < $today_ym) {
         .del-btn { color: #ff5252; background: #fff1f1; }
 
         @media (max-width: 768px) {
+            .kpi-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+            .kpi-card { padding: 14px; }
+            .kpi-value { font-size: 19px; }
+
             .table-header { display: none; }
             .data-row {
                 grid-template-columns: repeat(3, 1fr);
@@ -325,11 +329,7 @@ if ($selected_ym < $today_ym) {
             body { background: white !important; padding: 0; color: black !important; }
             .container { max-width: 100% !important; width: 100% !important; }
 
-            .input-card, .btn-print, .action-btns, .filter-bar, .leave-bar, form, .logout-link, #gmailModal { display: none !important; }
-
-            .kpi-grid { grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
-            .kpi-card { box-shadow: none; border: 1px solid #000; border-left-width: 3px; padding: 10px; }
-            .kpi-value { font-size: 16px; }
+            .kpi-grid, .input-card, .btn-print, .action-btns, .filter-bar, .leave-bar, form, .logout-link { display: none !important; }
 
             .employee-badge { color: black !important; font-size: 14px; margin-bottom: 6px; }
             .print-employee-meta {
@@ -389,10 +389,7 @@ if ($selected_ym < $today_ym) {
             <h2>Wage Statement: <?php echo htmlspecialchars($monthNameDisplay); ?> <?php echo $selected_year; ?></h2>
             <a href="logout.php" class="logout-link" style="color:#ff5252; text-decoration:none; font-size:14px; font-weight:bold;">Logout</a>
         </div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button type="button" onclick="openGmailModal()" class="btn-print" style="background:#8c52ff;">✉ Send via Gmail</button>
-            <button onclick="window.print()" class="btn-print">⎙ Save as PDF / Print</button>
-        </div>
+        <button onclick="window.print()" class="btn-print">⎙ Save as PDF / Print</button>
     </div>
 
     <div class="print-employee-meta">
@@ -507,50 +504,5 @@ if ($selected_ym < $today_ym) {
         <div>₩<?php echo number_format($t_money); ?></div>
     </div>
 </div>
-
-<div id="gmailModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.45); z-index:999; align-items:center; justify-content:center; padding:15px;">
-    <div style="background:#fff; width:100%; max-width:480px; border-radius:12px; padding:22px; box-shadow:0 12px 30px rgba(0,0,0,0.2);">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
-            <h3 style="margin:0;">Email Wage Statement (Gmail)</h3>
-            <button type="button" onclick="closeGmailModal()" style="background:none; border:none; font-size:20px; cursor:pointer;">&times;</button>
-        </div>
-        <label>Recipient Email</label>
-        <input type="email" id="gmailTo" placeholder="employee@example.com" required>
-        <label style="margin-top:12px;">Subject</label>
-        <input type="text" id="gmailSubject" value="Wage Statement - <?php echo htmlspecialchars($employee_name . ' (' . $monthNameDisplay . ' ' . $selected_year . ')', ENT_QUOTES); ?>">
-        <label style="margin-top:12px;">Message</label>
-        <textarea id="gmailBody" rows="6" style="width:100%; padding:12px; border:1.5px solid #eee; border-radius:8px; font-size:14px; font-family:inherit;"><?php
-            echo htmlspecialchars(
-                "Hi,\n\nHere is the wage statement for {$employee_name} ({$monthNameDisplay} {$selected_year}):\n"
-                . "- Total Hours: " . round($t_hrs, 2) . " hrs\n"
-                . "- Total Earned: ₩" . number_format($t_money) . "\n"
-                . "- Expected Month-End: ₩" . number_format($expected_total_money) . "\n\nTip: Use Print / Save as PDF to attach the full statement.",
-                ENT_QUOTES
-            );
-        ?></textarea>
-        <div style="display:flex; gap:10px; margin-top:16px; flex-wrap:wrap;">
-            <button type="button" onclick="openGmailCompose()" style="flex:1; background:#8c52ff; color:#fff; border:none; padding:12px; border-radius:8px; font-weight:bold; cursor:pointer;">Open in Gmail</button>
-            <button type="button" onclick="openMailtoFallback()" style="background:#eee; color:#333; border:none; padding:12px 14px; border-radius:8px; font-weight:bold; cursor:pointer;">Mail App</button>
-        </div>
-    </div>
-</div>
-
-<script>
-function openGmailModal() { document.getElementById('gmailModal').style.display = 'flex'; }
-function closeGmailModal() { document.getElementById('gmailModal').style.display = 'none'; }
-function openGmailCompose() {
-    const to = encodeURIComponent(document.getElementById('gmailTo').value.trim());
-    const su = encodeURIComponent(document.getElementById('gmailSubject').value);
-    const body = encodeURIComponent(document.getElementById('gmailBody').value);
-    if (!to) { alert('Enter a recipient email.'); return; }
-    window.open(`https://mail.google.com/mail/?view=cm&fs=1&to=${to}&su=${su}&body=${body}`, '_blank', 'noopener,noreferrer');
-}
-function openMailtoFallback() {
-    const to = encodeURIComponent(document.getElementById('gmailTo').value.trim());
-    const su = encodeURIComponent(document.getElementById('gmailSubject').value);
-    const body = encodeURIComponent(document.getElementById('gmailBody').value);
-    window.location.href = `mailto:${to}?subject=${su}&body=${body}`;
-}
-</script>
 </body>
 </html>
