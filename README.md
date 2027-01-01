@@ -1,45 +1,61 @@
 # MeroKaam — Payroll & Wage Tracker
 
-A lightweight PHP + MySQL wage statement and shift-tracking web app with authentication, security-question password recovery, leave-day tracking, month-end projections, and print/PDF export.
+<p align="left">
+  <a href="https://merokaam.infinityfree.me/">
+    <img src="https://img.shields.io/badge/Live%20Demo-InfinityFree-7c3aed?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Live Demo" />
+  </a>
+  <a href="https://merokaam.infinityfree.me/login.php">
+    <img src="https://img.shields.io/badge/Sign%20In-login.php-0ea5e9?style=for-the-badge&logo=keycdn&logoColor=white" alt="Sign In" />
+  </a>
+  <a href="https://merokaam.infinityfree.me/register.php">
+    <img src="https://img.shields.io/badge/Create%20Account-register.php-10b981?style=for-the-badge&logo=userplus&logoColor=white" alt="Register" />
+  </a>
+  <a href="mailto:your-email@example.com?subject=MeroKaam%20Support">
+    <img src="https://img.shields.io/badge/Mail%20Me-Need%20Help%3F-ef4444?style=for-the-badge&logo=gmail&logoColor=white" alt="Mail Me" />
+  </a>
+</p>
 
-- **Live Demo (InfinityFree):** [https://merokaam.infinityfree.me/](https://merokaam.infinityfree.me/)
+[![Views](https://komarev.com/ghpvc/?username=YOUR_GITHUB_USERNAME&repo=merokaam&label=Views&color=8c52ff)](https://github.com/YOUR_GITHUB_USERNAME/merokaam)
+[![Repo Visits](https://img.shields.io/badge/dynamic/json?color=06b6d4&label=Repo%20Visits&query=%24.count&url=https%3A%2F%2Fapi.countapi.xyz%2Fhit%2FYOUR_GITHUB_USERNAME-merokaam%2Fvisits)](https://github.com/YOUR_GITHUB_USERNAME/merokaam)
+[![Downloads](https://img.shields.io/github/downloads/YOUR_GITHUB_USERNAME/merokaam/total?color=a3e635&label=Downloads)](https://github.com/YOUR_GITHUB_USERNAME/merokaam/releases)
+
+A lightweight PHP + MySQL wage statement and shift-tracking web app with authentication, security-question password recovery, leave-day tracking, month-end projections, and print/PDF export[cite: 1, 2, 3, 5, 6, 7].
 
 ## Dashboard Preview
 
-
-```text
-![MeroKaam Dashboard](docs/dashboard.png)
-```
+![MeroKaam Dashboard](docs/dashboard.png)[cite: 8, 9]
 
 ## Features
 
-- Session-based authentication (`login.php`, `register.php`, `logout.php`) and security-question password recovery (`forgot_password.php`) with `password_hash()` / `password_verify()` and CSRF tokens.
-- Daily wage record CRUD (`work_date`, `start_time`, `end_time`, `hourly_rate`) with overnight-shift hour calculation and `₩` formatting.
-- KPI cards for total hours, total earned, average hourly rate, unentered days, session-based leave/off days, and expected month-end ranges.
-- Print-ready stylesheet (`window.print()`) for PDF/statement exports.
-- Environment auto-detection in `db.php` for local XAMPP and InfinityFree MySQL.
+- **Authentication & Recovery:** Session-based login (`login.php`), registration (`register.php`), logout (`logout.php`), and security-question password reset (`forgot_password.php`) with `password_hash()` / `password_verify()` and CSRF tokens[cite: 2, 3, 4, 5, 6, 7].
+- **Daily Wage CRUD:** Add and manage `work_date`, `start_time`, `end_time`, and `hourly_rate` with overnight-shift hour calculation and `₩` formatting[cite: 3].
+- **KPIs & Projections:** Total hours, total earned, average hourly rate, unentered days, session-based leave/off days, and expected month-end ranges[cite: 3].
+- **Print / PDF Statements:** Print-ready stylesheet (`window.print()`) for PDF/statement exports[cite: 3].
+- **Environment Auto-Detection:** `db.php` switches between local XAMPP and InfinityFree MySQL[cite: 1].
 
 ## Folder Directory
 
 ```text
 merokaam/
 ├── docs/
-│   └── dashboard.png        # Dashboard screenshot for README
-├── db.php                   # Local XAMPP / InfinityFree DB connection
-├── index.php                # Main wage dashboard, CRUD, KPIs & print view
-├── layout.php               # Shared layout placeholder
-├── login.php                # Sign-in page
-├── logout.php               # Session cleanup & redirect
-├── register.php             # Account creation + security question setup
-├── forgot_password.php      # Security question lookup & password reset
-└── README.md                # Project documentation
+│   ├── dashboard.png            # Dashboard screenshot for README
+│   ├── infinityfree-steps.png   # InfinityFree 3-step setup diagram
+│   └── env-switch.png           # XAMPP vs InfinityFree db.php diagram
+├── db.php                       # Local XAMPP / InfinityFree DB connection
+├── index.php                    # Main wage dashboard, CRUD, KPIs & print view
+├── layout.php                   # Shared layout placeholder
+├── login.php                    # Sign-in page
+├── logout.php                   # Session cleanup & redirect
+├── register.php                 # Account creation + security question setup
+├── forgot_password.php          # Security question lookup & password reset
+└── README.md                    # Project documentation
 ```
 
 ## Example Workflow
 
 ```text
-1. Open [https://merokaam.infinityfree.me/register.php](https://merokaam.infinityfree.me/register.php) and create an account with a recovery question.
-2. Sign in at [https://merokaam.infinityfree.me/login.php](https://merokaam.infinityfree.me/login.php).
+1. Click Create Account ([https://merokaam.infinityfree.me/register.php](https://merokaam.infinityfree.me/register.php)) and set a recovery question.
+2. Click Sign In ([https://merokaam.infinityfree.me/login.php](https://merokaam.infinityfree.me/login.php)).
 3. On the dashboard (index.php):
    - Add Record: Date 2026-12-01, Rate 11000, Start 09:00, End 17:00 -> 8 hrs (₩88,000).
    - Leave / Off Days: Enter comma-separated day numbers (e.g., 12, 18, 25) and click Save Leave.
@@ -73,16 +89,32 @@ CREATE TABLE records (
 );
 ```
 
-## Local & InfinityFree Setup
+## How to Host on InfinityFree
+
+![InfinityFree Setup Steps](docs/infinityfree-steps.png)[cite: 10]
+
+1. **Create Account & Subdomain:** Sign up on InfinityFree and claim your domain/subdomain (e.g., `merokaam.infinityfree.me`).
+2. **Create MySQL Database:** In the client area / VistaPanel, open **MySQL Databases**, create a database, and copy the **Hostname**, **Username**, **Password**, and **Database Name**.
+3. **Import Tables:** Open **phpMyAdmin** for that database and run the SQL schema above (`users` and `records`).
+4. **Configure `db.php`:** Populate the online `else` branch (`$host`, `$user`, `$pass`, `$dbname`) while keeping local XAMPP settings in the `if ($isLocal)` branch[cite: 1].
+5. **Upload Files:** Open **File Manager** (or connect via FTP) and upload `db.php`, `index.php`, `login.php`, `logout.php`, `register.php`, `forgot_password.php`, and `layout.php` into `htdocs/`[cite: 1, 2, 3, 4, 5, 6, 7].
+6. **Verify:** Visit your live URL, register an account, and test login, shift saving, and printing[cite: 3, 5, 7].
+
+## Local vs. InfinityFree Environment Switch
+
+![Local vs InfinityFree Environment Switch](docs/env-switch.png)[cite: 11]
 
 ```text
 Local (XAMPP):
 1. Place the project inside htdocs/merokaam/.
-2. Start Apache and MySQL, create the wage_tracker database, and run the SQL schema above.
-3. Visit http://localhost/merokaam/.
-
-InfinityFree:
-1. Upload the PHP files to htdocs/ via File Manager or FTP.
-2. Create the MySQL database in the InfinityFree control panel and import the tables.
-3. Confirm the host, username, password, and database name in db.php.
+2. Start Apache and MySQL, create wage_tracker, and run the SQL schema.
+3. Open http://localhost/merokaam/.
 ```
+
+## Help & Support
+
+<p align="left">
+  <a href="mailto:your-sumansumanstha69@gmail.com?subject=MeroKaam%20Support%20Request">
+    <img src="https://img.shields.io/badge/Email%20Developer-Send%20Message-2563eb?style=for-the-badge&logo=maildotru&logoColor=white" alt="Email Developer" />
+  </a>
+</p>
