@@ -1,12 +1,26 @@
 <?php
 session_start();
-include 'db.php';
+require_once __DIR__ . '/db.php';
+
+header('X-Frame-Options: SAMEORIGIN');
+header('X-Content-Type-Options: nosniff');
+header('Referrer-Policy: strict-origin-when-cross-origin');
 
 if (!isset($_SESSION['user_id'])) {
     header("Location: login.php");
     exit();
 }
 $current_user = (int)$_SESSION['user_id'];
+
+if (empty($_SESSION['csrf_token'])) {
+    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+}
+$csrf_token = $_SESSION['csrf_token'];
+
+function verify_csrf(): bool {
+    $token = $_POST['csrf_token'] ?? '';
+    return is_string($token) && !empty($_SESSION['csrf_token']) && hash_equals($_SESSION['csrf_token'], $token);
+}
 
 // Fetch logged-in user's name without assuming the column name
 $employee_name = $_SESSION['user_name'] ?? $_SESSION['full_name'] ?? $_SESSION['username'] ?? $_SESSION['email'] ?? 'Employee';
@@ -47,6 +61,8 @@ if ($selected_year < 1970 || $selected_year > 2100) {
 }
 $monthNameDisplay = date("F", mktime(0, 0, 0, $selected_month, 10));
 
+$flash_error = '';
+
 $suggested_rate = "";
 $rate_stmt = $conn->prepare("SELECT hourly_rate FROM records WHERE user_id = ? AND MONTH(work_date) = ? AND YEAR(work_date) = ? ORDER BY id DESC LIMIT 1");
 $rate_stmt->bind_param("iii", $current_user, $selected_month, $selected_year);
@@ -55,52 +71,81 @@ $rate_res = $rate_stmt->get_result();
 if ($row_rate = $rate_res->fetch_assoc()) {
     $suggested_rate = $row_rate['hourly_rate'];
 }
+$rate_stmt->close();
 
-if (isset($_GET['delete_id'])) {
-    $id = (int)$_GET['delete_id'];
-    $del_stmt = $conn->prepare("DELETE FROM records WHERE id = ? AND user_id = ?");
-    $del_stmt->bind_param("ii", $id, $current_user);
-    $del_stmt->execute();
+// POST-based delete with CSRF protection
+if (isset($_POST['delete_record'])) {
+    if (!verify_csrf()) {
+        http_response_code(403);
+        die("Invalid CSRF token.");
+    }
+    $id = (int)($_POST['delete_id'] ?? 0);
+    if ($id > 0) {
+        $del_stmt = $conn->prepare("DELETE FROM records WHERE id = ? AND user_id = ?");
+        $del_stmt->bind_param("ii", $id, $current_user);
+        $del_stmt->execute();
+        $del_stmt->close();
+    }
     header("Location: index.php?month=$selected_month&year=$selected_year");
     exit();
 }
 
+// POST-based save/update with CSRF and input validation
 if (isset($_POST['save_record'])) {
-    $date  = $_POST['work_date'];
-    $start = $_POST['start_time'];
-    $end   = $_POST['end_time'];
-    $rate  = (float)$_POST['rate'];
-
-    $time1 = strtotime($start);
-    $time2 = strtotime($end);
-    $hours = ($time2 - $time1) / 3600;
-    if ($hours < 0) {
-        $hours += 24;
+    if (!verify_csrf()) {
+        http_response_code(403);
+        die("Invalid CSRF token.");
     }
-    $total_money = $hours * $rate;
 
-    if (!empty($_POST['update_id'])) {
-        $id = (int)$_POST['update_id'];
-        $stmt = $conn->prepare("UPDATE records SET work_date=?, start_time=?, end_time=?, hours_worked=?, hourly_rate=?, total_wage=? WHERE id=? AND user_id=?");
-        $stmt->bind_param("sssdddii", $date, $start, $end, $hours, $rate, $total_money, $id, $current_user);
+    $date  = trim((string)($_POST['work_date'] ?? ''));
+    $start = trim((string)($_POST['start_time'] ?? ''));
+    $end   = trim((string)($_POST['end_time'] ?? ''));
+    $rate  = filter_var($_POST['rate'] ?? null, FILTER_VALIDATE_FLOAT);
+
+    $dateValid  = (bool)preg_match('/^\d{4}-\d{2}-\d{2}$/', $date);
+    $timeValid  = (bool)preg_match('/^\d{2}:\d{2}(:\d{2})?$/', $start) && (bool)preg_match('/^\d{2}:\d{2}(:\d{2})?$/', $end);
+    $rateValid  = ($rate !== false && $rate >= 0 && $rate <= 10000000);
+
+    if (!$dateValid || !$timeValid || !$rateValid) {
+        $flash_error = "Please enter a valid date, start/end time, and hourly rate.";
     } else {
-        $stmt = $conn->prepare("INSERT INTO records (user_id, work_date, start_time, end_time, hours_worked, hourly_rate, total_wage) VALUES (?, ?, ?, ?, ?, ?, ?)");
-        $stmt->bind_param("isssddd", $current_user, $date, $start, $end, $hours, $rate, $total_money);
+        $time1 = strtotime($start);
+        $time2 = strtotime($end);
+        $hours = ($time2 - $time1) / 3600;
+        if ($hours < 0) {
+            $hours += 24;
+        }
+        $hours = max(0.0, min(24.0, $hours));
+        $total_money = $hours * $rate;
+
+        if (!empty($_POST['update_id'])) {
+            $id = (int)$_POST['update_id'];
+            $stmt = $conn->prepare("UPDATE records SET work_date=?, start_time=?, end_time=?, hours_worked=?, hourly_rate=?, total_wage=? WHERE id=? AND user_id=?");
+            $stmt->bind_param("sssdddii", $date, $start, $end, $hours, $rate, $total_money, $id, $current_user);
+        } else {
+            $stmt = $conn->prepare("INSERT INTO records (user_id, work_date, start_time, end_time, hours_worked, hourly_rate, total_wage) VALUES (?, ?, ?, ?, ?, ?, ?)");
+            $stmt->bind_param("isssddd", $current_user, $date, $start, $end, $hours, $rate, $total_money);
+        }
+        $stmt->execute();
+        $stmt->close();
+
+        header("Location: index.php?month=$selected_month&year=$selected_year");
+        exit();
     }
-    $stmt->execute();
-    header("Location: index.php?month=$selected_month&year=$selected_year");
-    exit();
 }
 
 $edit_data = ['work_date' => '', 'start_time' => '', 'end_time' => '', 'hourly_rate' => $suggested_rate, 'id' => ''];
 if (isset($_GET['edit_id'])) {
     $id = (int)$_GET['edit_id'];
-    $edit_stmt = $conn->prepare("SELECT * FROM records WHERE id = ? AND user_id = ?");
-    $edit_stmt->bind_param("ii", $id, $current_user);
-    $edit_stmt->execute();
-    $found = $edit_stmt->get_result()->fetch_assoc();
-    if ($found) {
-        $edit_data = $found;
+    if ($id > 0) {
+        $edit_stmt = $conn->prepare("SELECT * FROM records WHERE id = ? AND user_id = ?");
+        $edit_stmt->bind_param("ii", $id, $current_user);
+        $edit_stmt->execute();
+        $found = $edit_stmt->get_result()->fetch_assoc();
+        $edit_stmt->close();
+        if ($found) {
+            $edit_data = $found;
+        }
     }
 }
 
@@ -113,6 +158,7 @@ $yr_res = $yr_stmt->get_result();
 while ($yr_row = $yr_res->fetch_assoc()) {
     $years[] = (int)$yr_row['yr'];
 }
+$yr_stmt->close();
 $years[] = $selected_year;
 $years = array_values(array_unique($years));
 rsort($years);
@@ -135,6 +181,7 @@ rsort($years);
         .print-employee-meta { display: none; }
         .btn-print { background: #333; color: white; border: none; padding: 10px 18px; border-radius: 8px; cursor: pointer; font-weight: bold; }
 
+        .alert-error { background: #fff1f1; color: #b91c1c; border: 1px solid #fecaca; padding: 12px 16px; border-radius: 10px; margin-bottom: 15px; font-size: 14px; }
         .input-card { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); margin-bottom: 20px; }
         .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 15px; }
         input, select { padding: 12px; border: 1.5px solid #eee; border-radius: 8px; width: 100%; font-size: 14px; }
@@ -147,8 +194,9 @@ rsort($years);
         .data-row { background: white; display: grid; grid-template-columns: 2fr 1fr 1fr 1fr 1fr 1.2fr; padding: 15px 20px; margin-top: 5px; border-radius: 8px; align-items: center; }
         .total-summary { background: #fff; border: 2px solid var(--header-color); display: grid; grid-template-columns: 4fr 1fr 1fr; padding: 20px; margin-top: 15px; border-radius: 10px; font-weight: bold; font-size: 18px; }
 
-        .action-btns { display: flex; gap: 5px; justify-content: center; }
-        .action-btns a { text-decoration: none; padding: 6px 10px; border-radius: 5px; font-size: 11px; font-weight: bold; }
+        .action-btns { display: flex; gap: 5px; justify-content: center; align-items: center; }
+        .action-btns form { margin: 0; }
+        .action-btns a, .action-btns button { text-decoration: none; padding: 6px 10px; border-radius: 5px; font-size: 11px; font-weight: bold; border: none; cursor: pointer; }
         .edit-btn { color: #8c52ff; background: #f3ebff; }
         .del-btn { color: #ff5252; background: #fff1f1; }
 
@@ -243,12 +291,17 @@ rsort($years);
         <strong>Period:</strong> <?php echo htmlspecialchars($monthNameDisplay); ?> <?php echo $selected_year; ?>
     </div>
 
+    <?php if ($flash_error !== ''): ?>
+        <div class="alert-error"><?php echo htmlspecialchars($flash_error); ?></div>
+    <?php endif; ?>
+
     <div class="input-card">
         <form method="POST">
+            <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrf_token); ?>">
             <input type="hidden" name="update_id" value="<?php echo htmlspecialchars((string)$edit_data['id']); ?>">
             <div class="form-grid">
                 <div><label>Date</label><input type="date" name="work_date" value="<?php echo htmlspecialchars($edit_data['work_date'] ?: date('Y-m-d')); ?>" required></div>
-                <div><label>Rate (₩)</label><input type="number" name="rate" value="<?php echo htmlspecialchars((string)$edit_data['hourly_rate']); ?>" required></div>
+                <div><label>Rate (₩)</label><input type="number" step="any" min="0" name="rate" value="<?php echo htmlspecialchars((string)$edit_data['hourly_rate']); ?>" required></div>
                 <div><label>Start</label><input type="time" name="start_time" value="<?php echo htmlspecialchars((string)$edit_data['start_time']); ?>" required></div>
                 <div><label>End</label><input type="time" name="end_time" value="<?php echo htmlspecialchars((string)$edit_data['end_time']); ?>" required></div>
             </div>
@@ -303,13 +356,19 @@ rsort($years);
                 <div style="font-weight:600;">₩<?php echo number_format((float)$row['total_wage']); ?></div>
                 <div class="action-btns">
                     <a href="?edit_id=<?php echo $rowId; ?>&month=<?php echo $selected_month; ?>&year=<?php echo $selected_year; ?>" class="edit-btn">Edit</a>
-                    <a href="?delete_id=<?php echo $rowId; ?>&month=<?php echo $selected_month; ?>&year=<?php echo $selected_year; ?>" class="del-btn" onclick="return confirm('Delete?')">Del</a>
+                    <form method="POST" onsubmit="return confirm('Delete?')">
+                        <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrf_token); ?>">
+                        <input type="hidden" name="delete_id" value="<?php echo $rowId; ?>">
+                        <button type="submit" name="delete_record" class="del-btn">Del</button>
+                    </form>
                 </div>
             </div>
         <?php }
     } else {
         echo "<div style='background:white; text-align:center; padding:30px; border-radius:10px; color:#aaa;'>No data found.</div>";
-    } ?>
+    }
+    $stmt->close();
+    ?>
 
     <div class="total-summary">
         <div>MONTHLY TOTAL</div>
