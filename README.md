@@ -13,9 +13,6 @@
  
 </p>
 
-[![Views](https://komarev.com/ghpvc/?username=YOUR_GITHUB_USERNAME&repo=merokaam&label=Views&color=8c52ff)](https://github.com/YOUR_GITHUB_USERNAME/merokaam)
-[![Repo Visits](https://img.shields.io/badge/dynamic/json?color=06b6d4&label=Repo%20Visits&query=%24.count&url=https%3A%2F%2Fapi.countapi.xyz%2Fhit%2FYOUR_GITHUB_USERNAME-merokaam%2Fvisits)](https://github.com/sumansthabgr/merokaam)
-[![Downloads](https://img.shields.io/github/downloads/sumansthabgr/merokaam/total?color=a3e635&label=Downloads)](https://github.com/YOUR_GITHUB_USERNAME/merokaam/releases)
 
 A lightweight PHP + MySQL wage statement and shift-tracking web app with authentication, security-question password recovery, leave-day tracking, month-end projections, and print/PDF export[cite: 1, 2, 3, 5, 6, 7].
 
