@@ -14,10 +14,10 @@ if ($isLocal) {
     $dbname = 'wage_tracker';
 } else {
     // ONLINE SETTINGS (InfinityFree)
-    $host   = 'sql101.infinityfree.com';
-    $user   = 'if0_40860685';
-    $pass   = 'Y4z6AE2xtGmtdNN'; // Rotate this after confirming it works
-    $dbname = 'if0_40860685_payroll';
+    $host   = '';
+    $user   = '';
+    $pass   = ''; 
+    $dbname = '';
 }
 
 mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
