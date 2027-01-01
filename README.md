@@ -14,7 +14,7 @@
 </p>
 
 
-A lightweight PHP + MySQL wage statement and shift-tracking web app with authentication, security-question password recovery, leave-day tracking, month-end projections, and print/PDF export[cite: 1, 2, 3, 5, 6, 7].
+A lightweight PHP + MySQL wage statement and shift-tracking web app with authentication, security-question password recovery, leave-day tracking, month-end projections, and print/PDF export.
 
 ## Dashboard Preview
 
