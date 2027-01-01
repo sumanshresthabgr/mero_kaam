@@ -85,17 +85,31 @@ CREATE TABLE records (
 ```
 
 ## How to Host on InfinityFree
-![InfinityFree Setup Steps](https://raw.githubusercontent.com/sumanshresthabgr/mero_kaam/main/docs/infinityfree-steps.png)
+## 🌐 InfinityFree Hosting Setup
+
+### 1. Hosting Dashboard
+![InfinityFree Dashboard](DIRECT_IMAGE_URL)
+
+### 2. File Manager
+![File Manager](DIRECT_IMAGE_URL)
+
+### 3. Database Configuration
+![Database Setup](DIRECT_IMAGE_URL)
+
+### 4. SSL Configuration
+![SSL Setup](DIRECT_IMAGE_URL)
+
 1. **Create Account & Subdomain:** Sign up on InfinityFree and claim your domain/subdomain (e.g., `merokaam.infinityfree.me`).
 2. **Create MySQL Database:** In the client area / VistaPanel, open **MySQL Databases**, create a database, and copy the **Hostname**, **Username**, **Password**, and **Database Name**.
 3. **Import Tables:** Open **phpMyAdmin** for that database and run the SQL schema above (`users` and `records`).
 4. **Configure `db.php`:** Populate the online `else` branch (`$host`, `$user`, `$pass`, `$dbname`) while keeping local XAMPP settings in the `if ($isLocal)` branch
 5. **Upload Files:** Open **File Manager** (or connect via FTP) and upload `db.php`, `index.php`, `login.php`, `logout.php`, `register.php`, `forgot_password.php`, and `layout.php` into `htdocs/`
 6. **Verify:** Visit your live URL, register an account, and test login, shift saving, and printing.
+7. 
 ## Local vs. InfinityFree Environment Switch
 
-![Local vs InfinityFree Environment Switch](https://raw.githubusercontent.com/sumanshresthabgr/mero_kaam/main/docs/env-switch.png)
-
+### XAMPP Control Panel
+![XAMPP](https://nick.af/media/articles/php/install-php-on-windows/Setup-a-local-web-server-Install-XAMPP-5.-xampp-control-panel-runnin-1024x670.png)
 ```text
 Local (XAMPP):
 1. Place the project inside htdocs/merokaam/.
