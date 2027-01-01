@@ -84,29 +84,45 @@ CREATE TABLE records (
 );
 ```
 
-## How to Host on InfinityFree
+
 ## 🌐 InfinityFree Hosting Setup
 
-### 1. Hosting Dashboard
-![InfinityFree Dashboard](DIRECT_IMAGE_URL)
+### 1. Create Account & Subdomain
 
-### 2. File Manager
-![File Manager](DIRECT_IMAGE_URL)
+Sign up on [InfinityFree](https://dash.infinityfree.com/register) and create a free hosting account. Choose a free subdomain (e.g., `merokaam.infinityfree.me`, if available).
 
-### 3. Database Configuration
-![Database Setup](DIRECT_IMAGE_URL)
+![InfinityFree Homepage](https://webhousenepal.com/laravel-filemanager/photos/2/blogs/infinityfree%20home.png)
 
-### 4. SSL Configuration
-![SSL Setup](DIRECT_IMAGE_URL)
+### 2. Create MySQL Database
 
-1. **Create Account & Subdomain:** Sign up on InfinityFree and claim your domain/subdomain (e.g., `merokaam.infinityfree.me`).
-2. **Create MySQL Database:** In the client area / VistaPanel, open **MySQL Databases**, create a database, and copy the **Hostname**, **Username**, **Password**, and **Database Name**.
-3. **Import Tables:** Open **phpMyAdmin** for that database and run the SQL schema above (`users` and `records`).
-4. **Configure `db.php`:** Populate the online `else` branch (`$host`, `$user`, `$pass`, `$dbname`) while keeping local XAMPP settings in the `if ($isLocal)` branch
-5. **Upload Files:** Open **File Manager** (or connect via FTP) and upload `db.php`, `index.php`, `login.php`, `logout.php`, `register.php`, `forgot_password.php`, and `layout.php` into `htdocs/`
-6. **Verify:** Visit your live URL, register an account, and test login, shift saving, and printing.
-7. 
-## Local vs. InfinityFree Environment Switch
+In VistaPanel, open **MySQL Databases**, create a database, and copy the hostname, username, password, and database name.
+
+### 3. Import Tables
+
+Open phpMyAdmin for your database and import the SQL schema containing the `users` and `records` tables.
+
+### 4. Configure db.php
+
+Populate the online `else` branch (`$host`, `$user`, `$pass`, `$dbname`) while keeping local XAMPP settings in the `if ($isLocal)` branch.
+
+### 5. Upload Files
+
+Open File Manager or connect through FTP. Upload these files into `htdocs/`:
+
+- db.php
+- index.php
+- login.php
+- logout.php
+- register.php
+- forgot_password.php
+- layout.php
+
+### 6. Verify Deployment
+
+Visit your live URL, register an account, and test:
+- User registration and login
+- Shift saving
+- Printing functionality
 
 ### XAMPP Control Panel
 ![XAMPP](https://nick.af/media/articles/php/install-php-on-windows/Setup-a-local-web-server-Install-XAMPP-5.-xampp-control-panel-runnin-1024x670.png)
@@ -116,11 +132,3 @@ Local (XAMPP):
 2. Start Apache and MySQL, create wage_tracker, and run the SQL schema.
 3. Open http://localhost/merokaam/.
 ```
-
-## Help & Support
-
-<p align="left">
-  <a href="mailto:your-sumansumanstha69@gmail.com?subject=MeroKaam%20Support%20Request">
-    <img src="https://img.shields.io/badge/Email%20Developer-Send%20Message-2563eb?style=for-the-badge&logo=gmail&logoColor=white" alt="Email Developer" />
-  </a>
-</p>
